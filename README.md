@@ -2,7 +2,9 @@
 
 > Multi-tenant wellness creator CMS — Node.js/Express backend, Next.js frontend.
 
-<!-- Loom URL: [INSERT LOOM URL HERE] -->
+[![Wellspring Walkthrough](https://cdn.loom.com/sessions/thumbnails/3f935ad55d9e42fa8f4f4fbf8f198847-00001.jpg)](https://www.loom.com/share/3f935ad55d9e42fa8f4f4fbf8f198847)
+
+*Watch the product walk-through and architectural overview.*
 
 ---
 
