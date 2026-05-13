@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Creator {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  programs      Program[]
+  auditLogs     AuditLog[]
+  importBatches ImportBatch[]
+
+  @@map("creators")
+}
+
+model Program {
+  id          String   @id @default(uuid())
+  creatorId   String
+  title       String
+  description String?
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator  Creator   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([creatorId])
+  @@map("programs")
+}
+
+model Session {
+  id             String      @id @default(uuid())
+  programId      String
+  creatorId      String
+  title          String
+  description    String?
+  duration       Int?
+  instructorName String?
+  tags           String[]
+  type           SessionType @default(AUDIO)
+  videoUrl       String?
+  mediaKey       String?
+  order          Int
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, order])
+  @@index([creatorId])
+  @@index([programId])
+  @@map("sessions")
+}
+
+enum SessionType {
+  AUDIO
+  VIDEO
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  creatorId    String
+  action       String
+  resourceType String
+  resourceId   String
+  payload      Json?
+  ipAddress    String?
+  userAgent    String?
+  requestId    String?
+  createdAt    DateTime @default(now())
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId])
+  @@index([creatorId, action])
+  @@index([creatorId, createdAt])
+  @@map("audit_logs")
+}
+
+model ImportBatch {
+  id             String       @id @default(uuid())
+  creatorId      String
+  clientImportId String
+  programId      String
+  status         ImportStatus @default(PENDING)
+  totalRows      Int          @default(0)
+  successRows    Int          @default(0)
+  failedRows     Int          @default(0)
+  results        Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([creatorId, clientImportId])
+  @@index([creatorId])
+  @@map("import_batches")
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
